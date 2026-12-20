@@ -36,6 +36,8 @@ button:disabled{opacity:.4;cursor:default}
 .ans.show{display:block}
 .ans b{font:700 22px/1.3 "Gowun Batang",serif;display:block}
 .ans a{color:var(--acc)}
+.ans .mv{display:block;font:700 18px/1.35 "Gowun Batang",serif;color:var(--acc);margin:4px 0 2px}
+.ans .at{display:block;color:var(--soft);font-size:15px;margin-bottom:8px}
 label{color:var(--soft);font-size:15px;display:flex;gap:6px;align-items:center}
 .list{margin-top:28px;color:var(--soft);font-size:15px}
 .list summary{cursor:pointer;color:var(--ink)}
@@ -100,8 +102,38 @@ const P=[
 ["2P-9wBtSm8Y","Beethoven","자작 주제에 의한 6개의 변주곡 F장조, Op.34"],
 ["AUGK7HeB7mQ","Beethoven","\"에로이카\" 변주곡과 푸가 E♭장조, Op.35"],
 ["qfTnntaLr-s","Beethoven","디아벨리 왈츠에 의한 33개의 변주곡, Op.120"]];
+// 악장 시작(초). 출처: 각 영상의 챕터·설명란, 없으면 악장 사이 쉼(무음)으로 찾음
+const M={
+"plfty7jbM_g":[[0,"1악장 Allegro"],[675,"2악장 Andantino"],[1358,"3악장 Rondo. Presto"]],
+"xcqUniE8Gl8":[[0,"1악장 Allegro"],[794,"2악장 Larghetto"],[1229,"3악장 Allegretto"]],
+"kEacb-9dc78":[[0,"1악장 Allegro"],[582,"2악장 Andante"],[1072,"3악장 Rondo. Allegro"]],
+"M_124D_7KoU":[[0,"1악장 Grave – Allegro di molto e con brio"],[529,"2악장 Adagio cantabile"],[816,"3악장 Rondo. Allegro"]],
+"Ncs9nJNuFGA":[[0,"1악장 Andante con variazioni"],[524,"2악장 Scherzo. Allegro molto"],[716,"3악장 Marcia funebre"],[1058,"4악장 Allegro"]],
+"Y-8UY81DSTw":[[0,"1악장 Allegro"],[582,"2악장 Andante"],[1038,"3악장 Scherzo. Allegro vivace"],[1178,"4악장 Rondo. Allegro ma non troppo"]],
+"fXDWRm-PU1Q":[[0,"1악장 Largo – Allegro"],[520,"2악장 Adagio"],[1144,"3악장 Allegretto"]],
+"lbblMw6k1cU":[[0,"1악장 Allegro con brio"],[630,"2악장 Introduzione. Adagio molto"],[854,"3악장 Rondo. Allegretto moderato"]],
+"txChVYmy4BI":[[0,"1악장 Allegro assai"],[585,"2악장 Andante con moto"],[973,"3악장 Allegro ma non troppo"]],
+"nAapbue97JE":[[0,"1악장 Das Lebewohl (고별)"],[428,"2악장 Abwesenheit (부재)"],[645,"3악장 Das Wiedersehen (재회)"]],
+"Fi9jVgP94ZA":[[0,"1악장 Mit Lebhaftigkeit"],[320,"2악장 Nicht zu geschwind (론도)"]],
+"n74kKqwWViU":[[0,"1악장 Etwas lebhaft"],[258,"2악장 Lebhaft. Marschmäßig"],[621,"3악장 Langsam und sehnsuchtsvoll"],[829,"4악장 Geschwind (푸가 포함)"]],
+"8JZGiY--2LM":[[0,"1악장 Vivace ma non troppo"],[222,"2악장 Prestissimo"],[362,"3악장 주제와 변주"]],
+"0eqDzMxQjx0":[[0,"1악장 Moderato cantabile"],[400,"2악장 Allegro molto"],[535,"3악장 Adagio – Fuga"]],
+"wgYA8I92ykw":[[0,"1악장 Allegro"],[1222,"2악장 Adagio un poco mosso"],[1645,"3악장 Rondo. Allegro"]],
+"erD1Yy-4F5M":[[0,"1악장 Allegro"],[615,"2악장 Scherzo. Assai vivace"],[764,"3악장 Adagio sostenuto"],[1792,"4악장 Largo – Allegro risoluto (푸가)"]],
+"WGg9cE-ceso":[[0,"1악장 Maestoso – Allegro con brio ed appassionato"],[562,"2악장 Arietta. Adagio molto semplice e cantabile"]],
+"FqgoechPAns":[[0,"1악장 Allegro"],[865,"2악장 Romanze"],[1435,"3악장 Rondo. Allegro assai"]],
+"DXeBFhqViYg":[[0,"1악장 Allegro"],[678,"2악장 Adagio"],[1112,"3악장 Allegro assai"]],
+"MY7PKtpistE":[[0,"1악장 Allegro con brio"],[1034,"2악장 Largo"],[1772,"3악장 Rondo. Allegro scherzando"]],
+"MxXtsRkTj-I":[[0,"1악장 Allegro con brio"],[842,"2악장 Adagio"],[1328,"3악장 Rondo. Molto allegro"]],
+"6zocO3Uoa_Y":[[0,"1악장 Allegro con brio"],[971,"2악장 Largo"],[1591,"3악장 Rondo. Allegro"]],
+"4FxT-llXZfI":[[0,"1악장 Allegro moderato"],[1112,"2악장 Andante con moto"],[1410,"3악장 Rondo. Vivace"]],
+"AUGK7HeB7mQ":[[0,"서주"],[185,"주제"],[227,"변주 1"],[265,"변주 2"],[316,"변주 3"],[355,"변주 4"],[387,"변주 5"],[441,"변주 6"],[474,"변주 7 (카논)"],[512,"변주 8"],[574,"변주 9"],[613,"변주 10"],[650,"변주 11"],[695,"변주 12"],[735,"변주 13"],[780,"변주 14 (단조)"],[884,"변주 15 Largo"],[1178,"피날레 (푸가)"]]
+};
+// 곡이 끝나는 초. 이 뒤로는 다른 연주자의 같은 곡이 이어져 악장 표시가 틀리므로 여기까지만 재생
+const E={"M_124D_7KoU":1094,"Ncs9nJNuFGA":1261,"txChVYmy4BI":1427,"nAapbue97JE":980,"Fi9jVgP94ZA":830,"n74kKqwWViU":1254,"8JZGiY--2LM":1151,"AUGK7HeB7mQ":1458,"2P-9wBtSm8Y":712};
+const mvAt=(id,t)=>{const m=M[id];if(!m)return null;let r=null;for(const x of m)if(x[0]<=t)r=x[1];return r};
 const $=i=>document.getElementById(i),LEN=60;
-let order=[],k=0,player,ready=false,timer=null,left=LEN,ok=0,no=0,answered=false;
+let order=[],k=0,player,ready=false,timer=null,left=LEN,ok=0,no=0,answered=false,startAt=null;
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const name=p=>`${p[1]==='Mozart'?'모차르트':'베토벤'} · ${p[2]}`;
 $('keys').innerHTML='<i></i>'.repeat(14);
@@ -111,7 +143,7 @@ function fmt(s){return `${s/60|0}:${String(s%60).padStart(2,'0')}`}
 function setPlaying(on){$('keys').classList.toggle('on',on);$('play').textContent=on?'▶ 다시 듣기':'▶ 1분 듣기'}
 function stop(){clearInterval(timer);timer=null;if(ready)player.pauseVideo();setPlaying(false)}
 function load(){
-  stop();answered=false;left=LEN;$('time').textContent=fmt(LEN);
+  stop();answered=false;startAt=null;left=LEN;$('time').textContent=fmt(LEN);
   $('pos').textContent=`${k+1} / ${P.length}`;$('ans').className='ans';
   const p=cur();
   if($('mc').checked){
@@ -124,14 +156,21 @@ function show(pick){
   if(answered)return;answered=true;const p=cur();
   if(pick!==undefined){pick===p[0]?ok++:no++;$('score').textContent=`맞음 ${ok} · 틀림 ${no}`}
   for(const b of $('choices').children)b.className=b.dataset.id===p[0]?'ok':(b.dataset.id===pick?'no':'');
-  $('ans').innerHTML=`<b>${name(p)}</b><a href="https://www.youtube.com/watch?v=${p[0]}" target="_blank" rel="noopener">유튜브에서 열기</a>`;
+  const mv=startAt===null?null:mvAt(p[0],startAt);
+  $('ans').innerHTML=`<b>${name(p)}</b>${mv?`<span class="mv">${mv}</span>`:''}<span class="at">${startAt===null?'':`${fmt(startAt)} 지점부터 재생`}</span><a href="https://www.youtube.com/watch?v=${p[0]}${startAt?`&t=${startAt}s`:''}" target="_blank" rel="noopener">유튜브에서 열기</a>`;
   $('ans').className='ans show';
 }
 function play(){
   if(!ready)return;const p=cur();
   const go=()=>{
-    const d=player.getDuration()||0;
-    const start=$('rand').checked&&d>LEN+20?Math.floor(Math.random()*(d-LEN-10)):0;
+    const d=Math.min(player.getDuration()||0,E[p[0]]||1e9);
+    let start=0;
+    if($('rand').checked){
+      const m=M[p[0]];
+      if(m){const i=Math.random()*m.length|0,a=m[i][0],b=(m[i+1]?.[0]??d);start=a+Math.floor(Math.random()*Math.max(0,b-a-LEN))}
+      else if(d>LEN+20)start=Math.floor(Math.random()*(d-LEN-10));
+    }
+    startAt=start;
     player.seekTo(start,true);player.playVideo();
     left=LEN;$('time').textContent=fmt(left);setPlaying(true);clearInterval(timer);
     timer=setInterval(()=>{left--;$('time').textContent=fmt(Math.max(left,0));if(left<=0)stop()},1000);
