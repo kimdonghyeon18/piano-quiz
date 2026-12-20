@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>피아노 문헌 리스닝 퀴즈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14110f;--ink:#f3ece2;--soft:#b9ad9c;--card:#211c18;--key:#f3ece2;--acc:#d8a24a;--ok:#6fbf8a;--no:#e07a6a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif}
+::selection{background:var(--acc);color:#14110f}
+main{max-width:760px;margin:0 auto;padding:28px 18px 48px}
+h1{font:700 clamp(28px,5vw,40px)/1.1 "Gowun Batang",serif;margin:0 0 6px}
+.sub{color:var(--soft);margin:0 0 24px}
+.stage{position:relative;background:var(--card);border-radius:14px;padding:22px;overflow:hidden}
+.keys{display:flex;height:70px;gap:3px;margin-bottom:18px}
+.keys i{flex:1;background:var(--key);border-radius:0 0 5px 5px;opacity:.9;transform-origin:top;transition:transform .15s}
+.keys.on i{animation:press 1.6s infinite ease-in-out}
+@keyframes press{50%{transform:scaleY(.88);opacity:.6}}
+#yt{position:absolute;left:0;top:0;width:200px;height:113px;opacity:0;pointer-events:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.meta{display:flex;justify-content:space-between;color:var(--soft);font-size:15px;margin-bottom:12px}
+.time{font:600 44px/1 "Noto Sans KR";font-variant-numeric:tabular-nums;margin:6px 0 16px}
+button{font:600 16px "Noto Sans KR";min-height:46px;padding:0 18px;border-radius:10px;border:0;cursor:pointer;background:#3a322b;color:var(--ink);transition:transform .08s,background .15s}
+button:hover{background:#4a4037}button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.main{background:var(--acc);color:#14110f}.main:hover{background:#e6b45e}
+.choices{display:grid;gap:8px;margin-top:20px}
+.choices button{text-align:left;font-weight:400;padding:12px 14px;line-height:1.4}
+.choices button.ok{background:var(--ok);color:#10200f}
+.choices button.no{background:var(--no);color:#2a0d08}
+.ans{margin-top:18px;padding:16px;border-radius:10px;background:#2c2520;display:none}
+.ans.show{display:block}
+.ans b{font:700 22px/1.3 "Gowun Batang",serif;display:block}
+.ans a{color:var(--acc)}
+label{color:var(--soft);font-size:15px;display:flex;gap:6px;align-items:center}
+.list{margin-top:28px;color:var(--soft);font-size:15px}
+.list summary{cursor:pointer;color:var(--ink)}
+.list li{margin:3px 0}
+@media (prefers-reduced-motion:reduce){.keys.on i{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>피아노 문헌 리스닝 퀴즈</h1>
+<p class="sub">화면 없이 소리만 1분. 곡을 듣고 고르세요. 27곡, 순서는 매번 섞여요.</p>
+
+<section class="stage">
+  <div id="yt"></div>
+  <div class="meta"><span id="pos">1 / 27</span><span id="score">맞음 0 · 틀림 0</span></div>
+  <div class="keys" id="keys"></div>
+  <div class="time" id="time">1:00</div>
+  <div class="row">
+    <button class="main" id="play">▶ 1분 듣기</button>
+    <button id="stop">정지</button>
+    <button id="reveal">정답 보기</button>
+    <button id="next">다음 곡 →</button>
+  </div>
+  <div class="row" style="margin-top:12px">
+    <label><input type="checkbox" id="rand" checked> 곡 중간 아무 곳에서 시작</label>
+    <label><input type="checkbox" id="mc" checked> 보기 4개</label>
+  </div>
+  <div class="choices" id="choices"></div>
+  <div class="ans" id="ans"></div>
+</section>
+
+<details class="list"><summary>전체 곡 목록 (스포일러)</summary><ol id="all"></ol></details>
+</main>
+
+<script>
+{
+const P=[
+["plfty7jbM_g","Mozart","피아노 협주곡 9번 E♭장조, K.271 \"Jeunehomme\""],
+["FqgoechPAns","Mozart","피아노 협주곡 20번 d단조, K.466"],
+["DXeBFhqViYg","Mozart","피아노 협주곡 23번 A장조, K.488"],
+["xcqUniE8Gl8","Mozart","피아노 협주곡 24번 c단조, K.491"],
+["kEacb-9dc78","Mozart","두 대의 피아노를 위한 협주곡 E♭장조, K.365"],
+["M_124D_7KoU","Beethoven","피아노 소나타 8번 c단조, Op.13 \"비창\""],
+["Ncs9nJNuFGA","Beethoven","피아노 소나타 12번 A♭장조, Op.26 \"장송 행진곡\""],
+["Y-8UY81DSTw","Beethoven","피아노 소나타 15번 D장조, Op.28 \"전원\""],
+["fXDWRm-PU1Q","Beethoven","피아노 소나타 17번 d단조, Op.31-2 \"템페스트\""],
+["lbblMw6k1cU","Beethoven","피아노 소나타 21번 C장조, Op.53 \"발트슈타인\""],
+["txChVYmy4BI","Beethoven","피아노 소나타 23번 f단조, Op.57 \"열정\""],
+["nAapbue97JE","Beethoven","피아노 소나타 26번 E♭장조, Op.81a \"고별\""],
+["Fi9jVgP94ZA","Beethoven","피아노 소나타 27번 e단조, Op.90"],
+["n74kKqwWViU","Beethoven","피아노 소나타 28번 A장조, Op.101"],
+["erD1Yy-4F5M","Beethoven","피아노 소나타 29번 B♭장조, Op.106 \"함머클라비어\""],
+["8JZGiY--2LM","Beethoven","피아노 소나타 30번 E장조, Op.109"],
+["0eqDzMxQjx0","Beethoven","피아노 소나타 31번 A♭장조, Op.110"],
+["WGg9cE-ceso","Beethoven","피아노 소나타 32번 c단조, Op.111"],
+["MY7PKtpistE","Beethoven","피아노 협주곡 1번 C장조, Op.15"],
+["MxXtsRkTj-I","Beethoven","피아노 협주곡 2번 B♭장조, Op.19"],
+["6zocO3Uoa_Y","Beethoven","피아노 협주곡 3번 c단조, Op.37"],
+["4FxT-llXZfI","Beethoven","피아노 협주곡 4번 G장조, Op.58"],
+["wgYA8I92ykw","Beethoven","피아노 협주곡 5번 E♭장조, Op.73 \"황제\""],
+["nA0cCarOf54","Beethoven","32개의 변주곡 c단조, WoO 80"],
+["2P-9wBtSm8Y","Beethoven","자작 주제에 의한 6개의 변주곡 F장조, Op.34"],
+["AUGK7HeB7mQ","Beethoven","\"에로이카\" 변주곡과 푸가 E♭장조, Op.35"],
+["qfTnntaLr-s","Beethoven","디아벨리 왈츠에 의한 33개의 변주곡, Op.120"]];
+const $=i=>document.getElementById(i),LEN=60;
+let order=[],k=0,player,ready=false,timer=null,left=LEN,ok=0,no=0,answered=false;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const name=p=>`${p[1]==='Mozart'?'모차르트':'베토벤'} · ${p[2]}`;
+$('keys').innerHTML='<i></i>'.repeat(14);
+$('all').innerHTML=P.map(p=>`<li>${name(p)}</li>`).join('');
+const cur=()=>P[order[k]];
+function fmt(s){return `${s/60|0}:${String(s%60).padStart(2,'0')}`}
+function setPlaying(on){$('keys').classList.toggle('on',on);$('play').textContent=on?'▶ 다시 듣기':'▶ 1분 듣기'}
+function stop(){clearInterval(timer);timer=null;if(ready)player.pauseVideo();setPlaying(false)}
+function load(){
+  stop();answered=false;left=LEN;$('time').textContent=fmt(LEN);
+  $('pos').textContent=`${k+1} / ${P.length}`;$('ans').className='ans';
+  const p=cur();
+  if($('mc').checked){
+    const others=shuffle(P.filter(x=>x!==p)).slice(0,3);
+    $('choices').innerHTML=shuffle([p,...others]).map(x=>`<button data-id="${x[0]}">${name(x)}</button>`).join('');
+  } else $('choices').innerHTML='';
+  if(ready)player.cueVideoById(p[0]);
+}
+function show(pick){
+  if(answered)return;answered=true;const p=cur();
+  if(pick!==undefined){pick===p[0]?ok++:no++;$('score').textContent=`맞음 ${ok} · 틀림 ${no}`}
+  for(const b of $('choices').children)b.className=b.dataset.id===p[0]?'ok':(b.dataset.id===pick?'no':'');
+  $('ans').innerHTML=`<b>${name(p)}</b><a href="https://www.youtube.com/watch?v=${p[0]}" target="_blank" rel="noopener">유튜브에서 열기</a>`;
+  $('ans').className='ans show';
+}
+function play(){
+  if(!ready)return;const p=cur();
+  const go=()=>{
+    const d=player.getDuration()||0;
+    const start=$('rand').checked&&d>LEN+20?Math.floor(Math.random()*(d-LEN-10)):0;
+    player.seekTo(start,true);player.playVideo();
+    left=LEN;$('time').textContent=fmt(left);setPlaying(true);clearInterval(timer);
+    timer=setInterval(()=>{left--;$('time').textContent=fmt(Math.max(left,0));if(left<=0)stop()},1000);
+  };
+  player.mute();player.playVideo();
+  // duration is known only after metadata loads
+  let tries=0;const wait=setInterval(()=>{if(player.getDuration()>0||++tries>20){clearInterval(wait);player.unMute();go()}},250);
+}
+$('play').onclick=play;$('stop').onclick=stop;$('reveal').onclick=()=>show();
+$('next').onclick=()=>{k=(k+1)%P.length;if(k===0)order=shuffle(order);load()};
+$('mc').onchange=load;
+$('choices').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.id)};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key===' '){e.preventDefault();timer?stop():play()}if(e.key==='ArrowRight')$('next').click()});
+order=shuffle(P.map((_,i)=>i));load();
+window.onYouTubeIframeAPIReady=()=>{player=new YT.Player('yt',{width:200,height:113,videoId:cur()[0],playerVars:{controls:0,disablekb:1,playsinline:1,rel:0},events:{onReady:()=>{ready=true},onError:e=>{$('time').textContent='재생 불가';stop()}}})};
+const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.body.append(s);
+}
+</script>
+</body>
+</html>
